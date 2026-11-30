@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AuditsDashboard from "@/components/AuditsDashboard";
 
 export const metadata: Metadata = {
   title: "SecureStart | Web Security Self-Assessment",
@@ -16,8 +17,9 @@ export default function HomePage() {
       </p>
       <Link
         href="/controls"
-        className="ont-medium underline underline-offset-4"
+        className="font-medium underline underline-offset-4"
       >Explore security controls</Link>
+      <AuditsDashboard />
     </main>
   )
 }
