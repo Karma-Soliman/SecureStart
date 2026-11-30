@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "id": "043885de-edb6-4c8e-ad43-ec29bd3e0b5a",
+    "projectName": "Demo Bookshop",
+    "description": "A fictional online bookshop where visitors can browse books and submit reviews. This assessment will review its basic web security practices.",
+    "createdAt": "2026-11-30T20:55:49.831Z"
+  }
+]
