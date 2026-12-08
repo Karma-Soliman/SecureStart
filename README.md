@@ -2,6 +2,26 @@
 
 A web security learning library and self-assessment project for the course.
 
+## setup: PostgreSQL and Prisma
+
+With Docker Desktop running:
+
+```bash
+cp .env.example .env
+npm ci
+docker compose up -d --wait
+docker compose ps
+npx prisma --version
+```
+
+The `db` service uses PostgreSQL 17, the `securestart` database, and a persistent Docker volume. It is bound to localhost port **5433** to keep it separate from the Movie Night lab. If you change the port or credentials, update both the PostgreSQL settings and `DATABASE_URL` in your local `.env`. The example credentials are for local coursework only.
+
+The handout's versions are pinned: `@prisma/client` and `@prisma/adapter-pg` **7.10.1**, `pg` **8.23.1**, `prisma` **7.10.1**, `@types/pg` **8.23.1**, `dotenv` **18.0.10**, and `tsx` **4.23.15**. `.env` and `/generated/` are ignored; `.env.example` is committed.
+
+The teacher-named `prisma7.config.ts` contains the connection and future schema/seed paths. `npx prisma --version` confirms this installation loads it; commands can also select it explicitly with `--config prisma7.config.ts`. The schema, migrations, client generation, and seed will be added in the next step; the app still uses Milestone 2 JSON storage for now.
+
+Stop the database without removing its data with `docker compose stop`, and restart it with `docker compose up -d`.
+
 ## Run locally
 
 ```bash
@@ -19,7 +39,7 @@ npm start
 
 Production builds use Next.js's Webpack compiler to avoid a Turbopack CSS-worker port restriction in the development environment. Tailwind uses its standard PostCSS adapter in development and production.
 
-## Milestone 2 API
+## API
 
 | Method | URL | Body / query | Success | Errors |
 | --- | --- | --- | --- | --- |
@@ -74,10 +94,3 @@ curl -i -X POST 'http://localhost:3000/api/audits' -H 'Content-Type: application
 4. Use browser network throttling to observe loading. Block `/api/controls` or `/api/audits`, then reload to observe an error; unblock and retry.
 5. Block the POST request after the list loads, submit, and confirm the error retains your input; unblock and submit again.
 
-## Submission
-
-The `milestone-2` tag identifies the final submission commit.
-
-```bash
-git log -1 --format="%h %s" refs/tags/milestone-2
-```
