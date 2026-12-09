@@ -1,13 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { controls } from "@/lib/controls"
+import { getControl, getControls } from "@/lib/controls"
 
 type ControlPageProps = {
   params: Promise<{ slug: string }>
 }
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const controls = await getControls()
   return controls.map((control) => ({
     slug: control.slug,
   }))
@@ -17,7 +18,7 @@ export async function generateMetadata({
   params,
 }: ControlPageProps): Promise<Metadata> {
   const { slug } = await params
-  const control = controls.find((item) => item.slug === slug)
+  const control = await getControl(slug)
 
   if (!control) {
     notFound()
@@ -31,7 +32,7 @@ export async function generateMetadata({
 
 export default async function ControlPage({ params }: ControlPageProps) {
   const { slug } = await params
-  const control = controls.find((item) => item.slug === slug)
+  const control = await getControl(slug)
 
   if (!control) {
     notFound()

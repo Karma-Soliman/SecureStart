@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { controls } from "@/lib/controls"
+import { getControls } from "@/lib/controls"
 import ControlsLibrary from "@/components/ControlsLibrary"
 
 export const metadata: Metadata = {
@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 
 export default async function ControlsPage() {
   await new Promise((resolve) => setTimeout(resolve, 1500))
+  const controls = await getControls()
   const categories = [...new Set(controls.map((control) => control.category))]
   return (
     <main className="mx-auto max-w-4xl px-6 py-12">
