@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import NavLink from "@/components/NavLink"
+import Link from "next/link"
+import ShieldIcon from "@/components/ShieldIcon"
 import "./globals.css"
 
 const geistSans = Geist({
@@ -25,14 +27,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <header className="border-b">
-          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-6 py-5">
-            <p className="text-xl font-bold">SecureStart</p>
+        <a className="skip-link" href="#page-content">Skip to content</a>
+        <header className="site-header">
+          <div className="header-inner">
+            <Link href="/" className="brand"><span className="brand-mark"><ShieldIcon /></span>SecureStart</Link>
 
             <nav aria-label="Main navigation">
-              <ul className="flex gap-6">
+              <ul className="site-nav">
                 <li>
-                  <NavLink href="/">Home</NavLink>
+                  <NavLink href="/">Workspace</NavLink>
                 </li>
                 <li>
                   <NavLink href="/controls">Controls</NavLink>
@@ -42,10 +45,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
 
-        <div className="flex-1">{children}</div>
+        <div id="page-content" tabIndex={-1} className="site-content">{children}</div>
 
-        <footer className="border-t px-6 py-5 text-center text-sm">
-          SecureStart — Web Security Self-Assessment
+        <footer className="site-footer">
+          <div className="footer-inner"><p><strong>SecureStart</strong> · Better security starts with awareness.</p><p>Learn. Review. Improve.</p></div>
         </footer>
       </body>
     </html>

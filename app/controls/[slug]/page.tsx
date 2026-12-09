@@ -39,20 +39,20 @@ export default async function ControlPage({ params }: ControlPageProps) {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <Link href="/controls" className="underline underline-offset-4">
+    <main className="page-shell page-shell--narrow">
+      <Link href="/controls" className="back-link">
         Back to security controls
       </Link>
 
-      <article className="mt-8">
-        <p className="mb-2 text-sm">{control.category}</p>
+      <article className="guide-card">
+        <p className="category-badge">{control.category}</p>
 
-        <h1 className="mb-6 text-3xl font-bold">{control.title}</h1>
+        <h1>{control.title}</h1>
 
-        <p className="mb-8 text-lg">{control.description}</p>
+        <p className="guide-description">{control.description}</p>
 
-        <section className="rounded-lg border p-6">
-          <h2 className="mb-3 text-xl font-semibold">Recommendation</h2>
+        <section className="recommendation">
+          <h2>Recommendation</h2>
 
           <p>{control.recommendation}</p>
         </section>

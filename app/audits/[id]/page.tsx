@@ -25,10 +25,9 @@ export default async function AuditPage({ params }: Props) {
   if (!audit) notFound()
   const controls = await getControls()
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <Link href="/" className="underline">Back to assessments</Link>
-      <h1 className="mb-4 mt-6 text-3xl font-bold">{audit.projectName}</h1>
-      <p className="mb-8">Review your project, save checklist answers, and follow up on missing practices.</p>
+    <main className="page-shell">
+      <Link href="/" className="back-link">Back to assessments</Link>
+      <div className="page-heading"><p className="eyebrow">Project review</p><h1>{audit.projectName}</h1><p>A little reflection goes a long way. Review the essentials, save your answers, and choose your next steps.</p></div>
       <AuditEditor id={id} controls={controls} />
     </main>
   )

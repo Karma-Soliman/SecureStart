@@ -63,42 +63,50 @@ export default function AuditsDashboard() {
   }
 
   return (
-    <section className="mt-12" aria-labelledby="assessments-heading">
-      <h2 id="assessments-heading" className="mb-4 text-2xl font-bold">Project assessments</h2>
-      <p className="mb-6">Create a project, open its checklist, and save your answers. This shared demo has no login; use fictional information.</p>
-      <form onSubmit={handleSubmit} className="mb-8 space-y-4 rounded-lg border p-6" aria-busy={saving}>
-        <h3 className="text-xl font-semibold">Create an assessment</h3>
-        <div>
-          <label htmlFor="project-name" className="mb-2 block">Project name</label>
-          <input id="project-name" required minLength={2} maxLength={100} value={projectName} onChange={(event) => setProjectName(event.target.value)} className="w-full rounded border p-2" />
+    <section id="assessments" className="workspace" aria-labelledby="assessments-heading">
+      <div className="section-heading">
+        <div><p className="eyebrow">Your workspace</p><h2 id="assessments-heading">Project assessments</h2></div>
+        {!loading && !loadError && <span className="count-badge">{audits.length} {audits.length === 1 ? "project" : "projects"}</span>}
+      </div>
+      <div className="workspace-grid">
+        <form onSubmit={handleSubmit} className="create-panel" aria-busy={saving}>
+          <div><h3>Create an assessment</h3><p className="muted">Give your next security review a home.</p></div>
+          <div className="form-field">
+            <label htmlFor="project-name">Project name</label>
+            <input id="project-name" required minLength={2} maxLength={100} placeholder="e.g. Demo Bookshop" value={projectName} onChange={(event) => setProjectName(event.target.value)} aria-invalid={Boolean(fields.projectName)} />
+          </div>
+          <div className="form-field">
+            <label htmlFor="description">Description <span>(optional)</span></label>
+            <textarea id="description" maxLength={1000} rows={3} placeholder="A little context about your project…" value={description} onChange={(event) => setDescription(event.target.value)} aria-invalid={Boolean(fields.description)} />
+          </div>
+          <button type="submit" disabled={saving || loading || Boolean(loadError)} className="button--full">
+            {saving ? "Creating…" : "Create assessment"}
+          </button>
+          {saveError && <div role="alert"><p>{saveError}</p>{Object.entries(fields).map(([field, message]) => <p key={field}>{field}: {message}</p>)}</div>}
+          <p role="status" className="feedback">{success || (saving ? "Saving your assessment…" : "")}</p>
+          <p className="form-note">This is a shared workspace without login. Please use fictional project information.</p>
+        </form>
+        <div aria-label="Saved assessments">
+          {loading ? <p role="status" className="loading-state">Loading your assessments…</p> : loadError ? (
+            <div role="alert">
+              <p>{loadError}</p>
+              <button type="button" className="mt-3" onClick={() => setAttempt((value) => value + 1)}>Try again</button>
+            </div>
+          ) : audits.length === 0 ? (
+            <div className="empty-state"><h3>A fresh start</h3><p>No assessments yet. Create your first project to start reviewing its security practices.</p></div>
+          ) : (
+            <ul className="assessment-list">
+              {audits.map((audit) => (
+                <li key={audit.id} className="assessment-card">
+                  <div className="assessment-card-top"><span className="project-avatar" aria-hidden="true">{audit.projectName.slice(0, 1).toUpperCase()}</span><h3><Link href={`/audits/${audit.id}`}>{audit.projectName}</Link></h3></div>
+                  <p className="assessment-description">{audit.description || "Ready for a closer look. Open the checklist to review this project."}</p>
+                  <div className="assessment-card-footer"><Link href={`/audits/${audit.id}`} className="text-link">Open checklist</Link><time dateTime={audit.createdAt}>Created {audit.createdAt.slice(0, 10)}</time></div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <div>
-          <label htmlFor="description" className="mb-2 block">Description (optional)</label>
-          <textarea id="description" maxLength={1000} rows={3} value={description} onChange={(event) => setDescription(event.target.value)} className="w-full rounded border p-2" />
-        </div>
-        <button type="submit" disabled={saving || loading || Boolean(loadError)} className="rounded border px-4 py-2 font-medium disabled:opacity-50">
-          {saving ? "Saving…" : "Create assessment"}
-        </button>
-        {saveError && <div role="alert"><p>{saveError}</p>{Object.entries(fields).map(([field, message]) => <p key={field}>{field}: {message}</p>)}</div>}
-        <p role="status">{success || (saving ? "Saving your assessment…" : "")}</p>
-      </form>
-      {loading ? <p role="status">Loading assessments…</p> : loadError ? (
-        <div role="alert">
-          <p>{loadError}</p>
-          <button type="button" className="mt-3 underline" onClick={() => setAttempt((value) => value + 1)}>Try again</button>
-        </div>
-      ) : audits.length === 0 ? <p>No assessments yet. Create your first one above.</p> : (
-        <ul className="space-y-4">
-          {audits.map((audit) => (
-            <li key={audit.id} className="rounded-lg border p-6">
-              <h3 className="text-xl font-semibold"><Link href={`/audits/${audit.id}`} className="underline">{audit.projectName}</Link></h3>
-              <p className="mt-2 whitespace-pre-wrap">{audit.description || "No description provided."}</p>
-              <p className="mt-3"><Link href={`/audits/${audit.id}`} className="underline">Open checklist and results</Link></p>
-              <p className="mt-3 text-sm">Created <time dateTime={audit.createdAt}>{audit.createdAt.slice(0, 10)}</time></p>
-            </li>
-          ))}
-        </ul>
-      )}
+      </div>
     </section>
   )
 }

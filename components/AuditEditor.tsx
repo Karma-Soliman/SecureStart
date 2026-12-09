@@ -65,7 +65,7 @@ export default function AuditEditor({ id, controls }: { id: string; controls: Se
         }),
       })
       acceptAudit(await readApiResponse<AuditDetail>(response))
-      setSuccess("Assessment saved. Results below reflect your saved answers.")
+      setSuccess("Assessment saved. Your results reflect your saved answers.")
       router.refresh()
     } catch (error) {
       setError(error instanceof Error ? error.message : "Unable to save assessment.")
@@ -105,9 +105,9 @@ export default function AuditEditor({ id, controls }: { id: string; controls: Se
   const score = controls.length ? Math.round(100 * yesCount / controls.length) : 0
 
   return (
-    <div>
-      <form onSubmit={save} aria-busy={busy} className="space-y-6">
-        <fieldset disabled={busy} className="space-y-4">
+    <div className="assessment-editor">
+      <form onSubmit={save} aria-busy={busy} className="editor-form">
+        <fieldset disabled={busy} className="project-fields">
           <legend className="mb-4 text-xl font-semibold">Project information</legend>
           <div>
             <label htmlFor="edit-project-name" className="mb-2 block">Project name</label>
@@ -120,15 +120,15 @@ export default function AuditEditor({ id, controls }: { id: string; controls: Se
             {fields.description && <p id="description-error">{fields.description}</p>}
           </div>
         </fieldset>
-        <fieldset disabled={busy} className="space-y-4">
+        <fieldset disabled={busy} className="checklist-fields">
           <legend className="mb-4 text-xl font-semibold">Security checklist</legend>
           <p>For each practice, choose Yes, No, or Unsure. Save to update your results.</p>
           {controls.length === 0 && <p>No security controls are available yet.</p>}
           {controls.map((control) => (
-            <div key={control.id} className="rounded-lg border p-5">
+            <div key={control.id} className="checklist-card">
               <label htmlFor={`answer-${control.id}`} className="block font-semibold">{control.title}</label>
               <p className="my-2">{control.description}</p>
-              <select id={`answer-${control.id}`} value={answers[control.id] ?? "UNSURE"} onChange={(event) => setAnswers((previous) => ({ ...previous, [control.id]: event.target.value as Answer }))} className="mr-4 rounded border bg-background p-2">
+              <select id={`answer-${control.id}`} value={answers[control.id] ?? "UNSURE"} onChange={(event) => setAnswers((previous) => ({ ...previous, [control.id]: event.target.value as Answer }))} data-answer={answers[control.id] ?? "UNSURE"}>
                 <option value="UNSURE">Unsure</option>
                 <option value="YES">Yes</option>
                 <option value="NO">No</option>
@@ -137,35 +137,37 @@ export default function AuditEditor({ id, controls }: { id: string; controls: Se
             </div>
           ))}
         </fieldset>
-        <button type="submit" disabled={busy} className="rounded border px-4 py-2 font-semibold disabled:opacity-50">{busy ? "Working…" : "Save assessment"}</button>
+        <button type="submit" disabled={busy} className="button--full">{busy ? "Working…" : "Save assessment"}</button>
       </form>
-      {error && <div role="alert" className="mt-4"><p>{error}</p>{Object.entries(fields).filter(([key]) => !["projectName", "description"].includes(key)).map(([key, message]) => <p key={key}>{key}: {message}</p>)}</div>}
-      <p role="status" className="mt-4">{success || (busy ? "Processing your request…" : "")}</p>
+      <aside className="assessment-summary" aria-label="Saved results and assessment actions">
+        {error && <div role="alert" className="mt-4"><p>{error}</p>{Object.entries(fields).filter(([key]) => !["projectName", "description"].includes(key)).map(([key, message]) => <p key={key}>{key}: {message}</p>)}</div>}
+        <p role="status" className="feedback">{success || (busy ? "Processing your request…" : "")}</p>
 
-      <section aria-labelledby="results-heading" className="my-8 rounded-lg border p-6">
-        <h2 id="results-heading" className="text-2xl font-bold">Saved results</h2>
-        <p className="mt-3 text-xl">{yesCount} of {controls.length} practices marked Yes ({score}%).</p>
-        <p className="mt-2">This is a self-reported checklist score, not proof that a website is secure.</p>
-        <p className="mt-2 text-sm">Saved revisions: {audit.revision}</p>
-        <h3 className="mt-6 text-lg font-semibold">Recommended follow-up</h3>
-        {followUp.length === 0 ? <p className="mt-2">All available practices are marked Yes.</p> : (
-          <ul className="mt-3 space-y-4">
-            {followUp.map((control) => (
-              <li key={control.id}>
-                <p className="font-semibold">{control.title} — {savedAnswers.get(control.id) === "NO" ? "No" : "Unsure"}</p>
-                <p>{control.recommendation}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      {confirmDelete ? (
-        <div className="rounded border p-4">
-          <p>Delete this assessment and all its answers?</p>
-          <button type="button" disabled={busy} onClick={remove} className="mr-6 mt-3 underline">Confirm deletion</button>
-          <button type="button" disabled={busy} onClick={() => setConfirmDelete(false)} className="underline">Cancel</button>
-        </div>
-      ) : <button type="button" disabled={busy} onClick={() => setConfirmDelete(true)} className="underline">Delete assessment</button>}
+        <section aria-labelledby="results-heading" className="results-panel">
+          <p className="eyebrow">Your progress</p><h2 id="results-heading">Saved results</h2>
+          <strong className="score-number">{score}%</strong><p className="muted">{yesCount} of {controls.length} practices marked Yes</p><progress value={yesCount} max={controls.length || 1} aria-label="Saved practices marked Yes" />
+          <p className="results-note">This is a self-reported checklist score, not proof that a website is secure.</p>
+          <p className="results-note mt-2">Saved revisions: {audit.revision}</p>
+          <h3 className="mt-6 text-lg font-semibold">Recommended follow-up</h3>
+          {followUp.length === 0 ? <p className="results-note">All available practices are marked Yes.</p> : (
+            <ul className="follow-up-list">
+              {followUp.map((control) => (
+                <li key={control.id}>
+                  <p className="font-semibold">{control.title} — {savedAnswers.get(control.id) === "NO" ? "No" : "Unsure"}</p>
+                  <p>{control.recommendation}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        {confirmDelete ? (
+          <div className="delete-confirmation">
+            <p>Delete this assessment and all its answers?</p>
+            <button type="button" disabled={busy} onClick={remove} className="danger-button">Confirm deletion</button>
+            <button type="button" disabled={busy} onClick={() => setConfirmDelete(false)} className="underline">Cancel</button>
+          </div>
+        ) : <button type="button" disabled={busy} onClick={() => setConfirmDelete(true)} className="danger-button">Delete assessment</button>}
+      </aside>
     </div>
   )
 }

@@ -9,7 +9,7 @@ type ControlsErrorProps = {
 
 export default function ControlsError({ retry }: ControlsErrorProps) {
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
+    <main className="page-shell">
       <h1 className="mb-4 text-3xl font-bold">Something went wrong</h1>
 
       <p className="mb-6">We could not load this content. Please try again.</p>

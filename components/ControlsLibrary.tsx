@@ -34,25 +34,28 @@ export default function ControlsLibrary({ categories }: { categories: string[] }
 
   return (
     <div>
-      <label htmlFor="category" className="mb-2 block font-medium">Filter by category</label>
-      <select id="category" value={category} onChange={(event) => setCategory(event.target.value)} className="mb-6 rounded border bg-background p-2">
-        <option value="">All categories</option>
-        {categories.map((item) => <option key={item} value={item}>{item}</option>)}
-      </select>
-      {loading ? <p role="status">Loading security controls…</p> : error ? (
+      <div className="library-toolbar">
+        <label htmlFor="category">Filter by category</label>
+        <select id="category" value={category} onChange={(event) => setCategory(event.target.value)}>
+          <option value="">All categories</option>
+          {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+        </select>
+      </div>
+      {loading ? <p role="status" className="loading-state">Loading security controls…</p> : error ? (
         <div role="alert">
           <p>{error}</p>
-          <button type="button" className="mt-3 underline" onClick={() => setAttempt((value) => value + 1)}>Try again</button>
+          <button type="button" className="mt-3" onClick={() => setAttempt((value) => value + 1)}>Try again</button>
         </div>
-      ) : controls.length === 0 ? <p>No security controls found.</p> : (
-        <ul className="space-y-6">
+      ) : controls.length === 0 ? <p className="empty-state">No security controls found.</p> : (
+        <ul className="controls-grid">
           {controls.map((control) => (
-            <li key={control.id} className="rounded-lg border p-6">
-              <p className="mb-2 text-sm">{control.category}</p>
-              <h2 className="mb-3 text-xl font-semibold">
-                <Link href={`/controls/${control.slug}`} className="underline underline-offset-4">{control.title}</Link>
-              </h2>
-              <p>{control.description}</p>
+            <li key={control.id}>
+              <Link href={`/controls/${control.slug}`} className="control-card">
+                <span className="category-badge">{control.category}</span>
+                <h2>{control.title}</h2>
+                <p>{control.description}</p>
+                <span className="text-link">Read the guide</span>
+              </Link>
             </li>
           ))}
         </ul>

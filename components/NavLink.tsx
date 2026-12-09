@@ -14,17 +14,16 @@ export default function NavLink({ href, children }: NavLinkProps) {
 
   const isExactMatch = pathname === href
   const isActive =
-    isExactMatch || (href !== "/" && pathname.startsWith(`${href}/`))
+    isExactMatch ||
+    (href === "/"
+      ? pathname.startsWith("/audits/")
+      : pathname.startsWith(`${href}/`))
 
   return (
     <Link
       href={href}
       aria-current={isExactMatch ? "page" : isActive ? "location" : undefined}
-      className={
-        isActive
-          ? "font-bold underline underline-offset-4"
-          : "hover:underline hover:underline-offset-4"
-      }
+      className="nav-link"
     >
       {children}
     </Link>

@@ -1,6 +1,6 @@
 export default function ControlsLoading() {
   return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
+    <main className="page-shell">
       <p role="status" className="text-lg">
         Loading security controls…
       </p>
